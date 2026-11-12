@@ -3,129 +3,90 @@ import { DatabaseSync } from "node:sqlite";
 
 const app = express();
 const port = 3000;
-const db = new DatabaseSync("shelter.db");
+const db = new DatabaseSync("shows.db");
 
 app.use(express.json());
 
+// Homepage
 app.get("/", (req, res) => {
   console.log(req.method, req.url);
-  res.send("Hello from the server!");
+  res.send("Welcome to StageDoor!");
 });
 
-app.get("/api/animals", (req, res) => {
-  const animals = db.prepare("SELECT * FROM animals").all();
-  res.json(animals);
+// Retrieve all audition listings
+app.get("/api/shows", (req, res) => {
+  const shows = db.prepare("SELECT * FROM shows").all();
+  res.json(shows);
 });
 
-app.get("/api/animals/:id", (req, res) => {
+// Retrieve one audition listing by ID
+app.get("/api/shows/:id", (req, res) => {
   const id = Number(req.params.id);
-  const animal = db.prepare("SELECT * FROM animals WHERE id = ?").get(id);
-  if (!animal) {
-    res.status(404).json({ error: "Animal not found" });
-    return;
-  }
-  res.json(animal);
-});
 
-app.get("/api/shelter", (req, res) => {
-  const shelter = {
-    name: "Happy Paws Shelter",
-    city: "Cincinnati",
-    phone: "513-555-0142",
-  };
-  res.json(shelter);
-});
+  const show = db.prepare("SELECT * FROM shows WHERE showId = ?").get(id);
 
-app.get("/api/available", (req, res) => {
-  const animals = db.prepare("SELECT * FROM animals WHERE adopted = 0").all();
-  res.json(animals);
-});
-
-app.get("/api/stats", (req, res) => {
-  const total = db.prepare("SELECT COUNT(*) AS count FROM animals").get().count;
-  const adopted = db
-    .prepare("SELECT COUNT(*) AS count FROM animals WHERE adopted = 1")
-    .get().count;
-  res.json({ total, adopted });
-});
-
-app.get("/api/species/:species", (req, res) => {
-  const animals = db
-    .prepare("SELECT * FROM animals WHERE lower(species) = lower(?)")
-    .all(req.params.species);
-  res.json(animals);
-});
-
-//Only 1 app.post
-app.post("/api/animals", (req, res) => {
-  const name = req.body.name;
-  const species = req.body.species;
-  const age = req.body.age;
-  const adopted = req.body.adopted;
-
-  //Checks if name is empty or only whitespace
-  if (!name || name.trim() === "") {
-    res.status(400).json({ error: "Name is required" });
+  if (!show) {
+    res.status(404).json({ error: "Show not found" });
     return;
   }
 
-  //Checks if age is a whole number and 0 or more
-  if (!Number.isInteger(age) || age < 0) {
-    res.status(400).json({ error: "Age must be a whole number, 0 or more" });
+  res.json(show);
+});
+
+// Add a new audition listing
+app.post("/api/shows", (req, res) => {
+  const showTitle = req.body.showTitle;
+  const theatreCompany = req.body.theatreCompany;
+  const theatreVenue = req.body.theatreVenue;
+  const showType = req.body.showType;
+  const auditionDate = req.body.auditionDate;
+  const auditionTime = req.body.auditionTime || "";
+  const auditionInfo = req.body.auditionInfo || "";
+  const website = req.body.website || "";
+
+  // Check required fields
+  if (
+    !showTitle?.trim() ||
+    !theatreCompany?.trim() ||
+    !theatreVenue?.trim() ||
+    !showType?.trim() ||
+    !auditionDate?.trim()
+  ) {
+    res.status(400).json({
+      error: "Please complete all required fields.",
+    });
     return;
   }
 
-  //Checks if species is one of the allowed values
-  const allSpecies = ["Dog", "Cat", "Rabbit", "Guinea pig"];
-  if (!allSpecies.includes(species)) {
-    res
-      .status(400)
-      .json({ error: "Species must be Dog, Cat, Rabbit, or Guinea pig" });
-    return;
-  }
-
-  async function submit() {
-    saving.value = true;
-    error.value = "";
-    message.value = "";
-    try {
-      // ...the fetch...
-      if (!response.ok) {
-        error.value = data.error;
-      } else {
-        emit("add");
-        message.value = data.message;
-        newAnimal.value = { name: "", species: "Dog", age: 0, adopted: false };
-      }
-    } catch (err) {
-      // ...
-    }
-    saving.value = false;
-  }
-
+  // Insert the new show into the database
   db.prepare(
-    "INSERT INTO animals (name, species, age, adopted) VALUES (?, ?, ?, ?)",
-  ).run(name, species, age, adopted ? 1 : 0);
+    `INSERT INTO shows (
+      showTitle,
+      theatreCompany,
+      theatreVenue,
+      showType,
+      auditionDate,
+      auditionTime,
+      auditionInfo,
+      website
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(
+    showTitle,
+    theatreCompany,
+    theatreVenue,
+    showType,
+    auditionDate,
+    auditionTime,
+    auditionInfo,
+    website,
+  );
 
-  res.status(201).json({ message: "Added " + name + "." });
-});
-
-app.listen(port, () => {
-  console.log(`Server running at http://localhost:${port}`);
-});
-
-async function submit() {
-  error.value = "";
-  const response = await fetch("/api/animals", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(newAnimal.value),
+  res.status(201).json({
+    message: "Added " + showTitle + ".",
   });
-  const data = await response.json();
-  if (!response.ok) {
-    error.value = data.error;
-  } else {
-    emit("add");
-    newAnimal.value = { name: "", species: "Dog", age: 0, adopted: false };
-  }
-}
+});
+
+// Start the server
+app.listen(port, () => {
+  console.log(`StageDoor server running at http://localhost:${port}`);
+});

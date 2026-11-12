@@ -1,15 +1,15 @@
 <script setup>
 defineProps({
-  shelterName: String,
+  appName: String,
   total: Number,
-  adopted: Number,
 });
 </script>
 
 <template>
   <header>
-    <h1>{{ shelterName }}</h1>
-    <p>{{ adopted }} of {{ total }} adopted</p>
+    <h1>{{ appName }}</h1>
+    <p>Discover upcoming theatre auditions in Greater Cincinnati.</p>
+    <p class="count">{{ total }} audition listings available</p>
   </header>
 </template>
 
@@ -19,11 +19,16 @@ header {
 }
 
 h1 {
-  font-size: 2rem;
+  font-size: 2.5rem;
+  margin-bottom: 0.4rem;
 }
 
-p {
-  margin: 0.25rem 0 0;
+header p {
+  margin: 0.25rem 0;
   color: var(--muted);
+}
+
+.count {
+  font-weight: 600;
 }
 </style>

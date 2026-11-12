@@ -1,9 +1,13 @@
-DROP TABLE IF EXISTS animals;
+DROP TABLE IF EXISTS shows;
 
-CREATE TABLE animals (
-  id INTEGER PRIMARY KEY,
-  name TEXT NOT NULL,
-  species TEXT NOT NULL,
-  age INTEGER NOT NULL,
-  adopted INTEGER NOT NULL DEFAULT 0
+CREATE TABLE shows (
+  showId INTEGER PRIMARY KEY,
+  showTitle TEXT NOT NULL,
+  theatreCompany TEXT NOT NULL,
+  theatreVenue TEXT NOT NULL,
+  showType TEXT NOT NULL,
+  auditionDate TEXT NOT NULL,
+  auditionTime TEXT,
+  auditionInfo TEXT,
+  website TEXT
 );

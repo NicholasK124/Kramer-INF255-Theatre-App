@@ -1,90 +1,141 @@
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, onMounted } from "vue";
 import AppHeader from "./components/AppHeader.vue";
-import AnimalCard from "./components/AnimalCard.vue";
-import NewAnimalForm from "./components/NewAnimalForm.vue";
+import DisplayShows from "./components/DisplayShows.vue";
+import NewShowForm from "./components/NewShowForm.vue";
 
-const animals = ref([]);
+const shows = ref([]);
 const loading = ref(false);
 const error = ref("");
 const search = ref("");
+const selectedType = ref("All");
+const sortOrder = ref("soonest");
 
-const adoptedCount = computed(() => {
-  const adoptedAnimals = animals.value.filter(function (animal) {
-    return animal.adopted;
+const showTypes = computed(() => {
+  return ["All", ...new Set(shows.value.map((show) => show.showType))];
+});
+
+// Get the starting date, including for date ranges.
+function getStartDate(dateString) {
+  const match = dateString.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+
+  if (!match) return new Date(8640000000000000);
+
+  const [, year, month, day] = match;
+
+  return new Date(Number(year), Number(month) - 1, Number(day));
+}
+
+// Search and filter auditions.
+const filteredShows = computed(() => {
+  let results = shows.value.filter((show) => {
+    const searchText = search.value.toLowerCase();
+
+    const matchesSearch =
+      show.showTitle.toLowerCase().includes(searchText) ||
+      show.theatreCompany.toLowerCase().includes(searchText) ||
+      show.theatreVenue.toLowerCase().includes(searchText);
+
+    const matchesType =
+      selectedType.value === "All" || show.showType === selectedType.value;
+
+    return matchesSearch && matchesType;
   });
-  return adoptedAnimals.length;
+
+  return results.sort((a, b) => {
+    const dateA = getStartDate(a.auditionDate);
+    const dateB = getStartDate(b.auditionDate);
+
+    return sortOrder.value === "soonest" ? dateA - dateB : dateB - dateA;
+  });
 });
 
-const filteredAnimals = computed(() => {
-  return animals.value.filter((animal) =>
-    animal.name.toLowerCase().includes(search.value.toLowerCase()),
-  );
-});
-
-async function loadAnimals() {
+// Load audition listings from the database API.
+async function loadShows() {
   loading.value = true;
   error.value = "";
+
   try {
-    const response = await fetch("/api/animals");
+    const response = await fetch("/api/shows");
+
     if (!response.ok) {
       throw new Error("Request failed: " + response.status);
     }
-    animals.value = await response.json();
+
+    shows.value = await response.json();
   } catch (err) {
-    error.value = "Couldn't load animals. Please try again.";
-    console.log(err);
+    error.value = "Couldn't load auditions. Please try again.";
+    console.error(err);
+  } finally {
+    loading.value = false;
   }
-  loading.value = false;
 }
 
-loadAnimals();
-
-const shelterName = ref("");
-
-async function loadShelter() {
-  const response = await fetch("/api/shelter");
-  const shelter = await response.json();
-  shelterName.value = shelter.name;
-}
-
-loadShelter();
-
-function toggleAdopted(animal) {
-  animal.adopted = !animal.adopted;
-}
+onMounted(loadShows);
 </script>
 
 <template>
-  <AppHeader
-    :shelter-name="shelterName"
-    :total="animals.length"
-    :adopted="adoptedCount"
-  />
-  <NewAnimalForm @add="loadAnimals" />
+  <AppHeader app-name="StageDoor" :total="shows.length" />
+
+  <NewAnimalForm @add="loadShows" />
 
   <div class="toolbar">
-    <input v-model="search" placeholder="Search by name" />
-    <button @click="loadAnimals" :disabled="loading">Reload</button>
+    <input
+      v-model="search"
+      placeholder="Search shows or theatre companies..."
+    />
+
+    <select v-model="selectedType">
+      <option v-for="type in showTypes" :key="type" :value="type">
+        {{ type }}
+      </option>
+    </select>
+
+    <select v-model="sortOrder">
+      <option value="soonest">Soonest auditions</option>
+      <option value="latest">Latest auditions</option>
+    </select>
+
+    <button @click="loadShows" :disabled="loading">Reload</button>
   </div>
 
-  <p v-if="loading">Loading...</p>
-  <p v-else-if="error" class="error">{{ error }}</p>
-  <p v-else-if="animals.length === 0">No animals found.</p>
+  <p v-if="loading">Loading auditions...</p>
+
+  <p v-else-if="error" class="error">
+    {{ error }}
+  </p>
+
+  <p v-else-if="filteredShows.length === 0">No auditions found.</p>
+
   <div v-else class="grid">
-    <AnimalCard
-      v-for="animal in filteredAnimals"
-      :key="animal.id"
-      :animal-data="animal"
-      @toggle="toggleAdopted(animal)"
+    <DisplayShows
+      v-for="show in filteredShows"
+      :key="show.showId"
+      :show-data="show"
     />
   </div>
 </template>
 
 <style scoped>
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+}
+
+.toolbar input {
+  flex: 1;
+  min-width: 200px;
+}
+
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 1rem;
+}
+
+.error {
+  color: #c0392b;
 }
 </style>
