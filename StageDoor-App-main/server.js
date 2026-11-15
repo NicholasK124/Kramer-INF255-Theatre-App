@@ -39,8 +39,10 @@ app.post("/api/shows", (req, res) => {
   const theatreCompany = req.body.theatreCompany;
   const theatreVenue = req.body.theatreVenue;
   const showType = req.body.showType;
-  const auditionDate = req.body.auditionDate;
-  const auditionTime = req.body.auditionTime || "";
+  const auditionStartDate = req.body.auditionStartDate;
+  const auditionEndDate = req.body.auditionEndDate;
+  const auditionStartTime = req.body.auditionStartTime || "";
+  const auditionEndTime = req.body.auditionEndTime || "";
   const auditionInfo = req.body.auditionInfo || "";
   const website = req.body.website || "";
 
@@ -50,7 +52,10 @@ app.post("/api/shows", (req, res) => {
     !theatreCompany?.trim() ||
     !theatreVenue?.trim() ||
     !showType?.trim() ||
-    !auditionDate?.trim()
+    !auditionStartDate?.trim() ||
+    !auditionEndDate?.trim() ||
+    !auditionStartTime?.trim() ||
+    !auditionEndTime?.trim()
   ) {
     res.status(400).json({
       error: "Please complete all required fields.",
@@ -65,18 +70,22 @@ app.post("/api/shows", (req, res) => {
       theatreCompany,
       theatreVenue,
       showType,
-      auditionDate,
-      auditionTime,
+      auditionStartDate,
+      auditionEndDate,
+      auditionStartTime,
+      auditionEndTime,
       auditionInfo,
       website
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).run(
     showTitle,
     theatreCompany,
     theatreVenue,
     showType,
-    auditionDate,
-    auditionTime,
+    auditionStartDate,
+    auditionEndDate,
+    auditionStartTime,
+    auditionEndTime,
     auditionInfo,
     website,
   );

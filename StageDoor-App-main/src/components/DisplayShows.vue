@@ -20,13 +20,16 @@ defineProps({
         </p>
 
         <p>
-          <strong>Audition Date:</strong>
-          {{ showData.auditionDate }}
+          <strong>Audition Dates:</strong>
+          {{ showData.auditionStartDate }} – {{ showData.auditionEndDate }}
         </p>
 
         <p>
-          <strong>Audition Time:</strong>
-          {{ showData.auditionTime || "See website" }}
+          <strong>Audition Times:</strong>
+          {{ showData.auditionStartTime || "See website" }}
+          <span v-if="showData.auditionEndTime">
+            – {{ showData.auditionEndTime }}
+          </span>
         </p>
       </div>
 

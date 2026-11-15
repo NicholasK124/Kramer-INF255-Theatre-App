@@ -6,8 +6,10 @@ const newShow = ref({
   theatreCompany: "",
   theatreVenue: "",
   showType: "Musical",
-  auditionDate: "",
-  auditionTime: "",
+  auditionStartDate: "",
+  auditionEndDate: "",
+  auditionStartTime: "",
+  auditionEndTime: "",
   auditionInfo: "",
   website: "",
 });
@@ -25,7 +27,8 @@ function resetForm() {
     theatreVenue: "",
     showType: "Musical",
     auditionDate: "",
-    auditionTime: "",
+    auditionStartTime: "",
+    auditionEndTime: "",
     auditionInfo: "",
     website: "",
   };
@@ -92,13 +95,23 @@ async function submit() {
     </label>
 
     <label>
-      Audition Date
-      <input type="date" v-model="newShow.auditionDate" required />
+      Audition Start Date
+      <input type="date" v-model="newShow.auditionStartDate" required />
     </label>
 
     <label>
-      Audition Time
-      <input v-model="newShow.auditionTime" placeholder="7:00 PM" />
+      Audition End Date
+      <input type="date" v-model="newShow.auditionEndDate" required />
+    </label>
+
+    <label>
+      Audition Start Time
+      <input v-model="newShow.auditionStartTime" placeholder="6:00 PM" />
+    </label>
+
+    <label>
+      Audition End Time
+      <input v-model="newShow.auditionEndTime" placeholder="9:00 PM" />
     </label>
 
     <label class="full-width">

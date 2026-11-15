@@ -43,8 +43,8 @@ const filteredShows = computed(() => {
   });
 
   return results.sort((a, b) => {
-    const dateA = getStartDate(a.auditionDate);
-    const dateB = getStartDate(b.auditionDate);
+    const dateA = getStartDate(a.auditionStartDate);
+    const dateB = getStartDate(b.auditionEndDate);
 
     return sortOrder.value === "soonest" ? dateA - dateB : dateB - dateA;
   });
@@ -77,7 +77,7 @@ onMounted(loadShows);
 <template>
   <AppHeader app-name="StageDoor" :total="shows.length" />
 
-  <NewAnimalForm @add="loadShows" />
+  <NewShowForm @add="loadShows" />
 
   <div class="toolbar">
     <input

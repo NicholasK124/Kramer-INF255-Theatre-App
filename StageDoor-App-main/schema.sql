@@ -6,8 +6,10 @@ CREATE TABLE shows (
   theatreCompany TEXT NOT NULL,
   theatreVenue TEXT NOT NULL,
   showType TEXT NOT NULL,
-  auditionDate TEXT NOT NULL,
-  auditionTime TEXT,
+  auditionStartDate TEXT NOT NULL,
+  auditionEndDate TEXT NOT NULL,
+  auditionStartTime TEXT,
+  auditionEndTime TEXT,
   auditionInfo TEXT,
   website TEXT
 );
