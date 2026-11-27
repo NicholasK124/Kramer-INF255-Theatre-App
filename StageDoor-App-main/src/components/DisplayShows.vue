@@ -2,6 +2,12 @@
 defineProps({
   showData: Object,
 });
+
+// Create the delete function
+const deleteShow = (idToRemove) => {
+  // Keep every item except the one matching the clicked ID
+  shows.value = shows.value.filter((shows) => shows.id !== idToRemove);
+};
 </script>
 
 <template>
@@ -47,6 +53,9 @@ defineProps({
         >
           Visit Theatre Website
         </a>
+      </div>
+      <div class="deleteShow">
+        <button @click="" class="delete-button">Delete</button>
       </div>
     </div>
   </div>
