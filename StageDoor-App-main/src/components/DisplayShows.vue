@@ -111,8 +111,8 @@ async function deleteShow() {
   align-self: flex-start;
   padding: 0.2rem 0.7rem;
   border-radius: 999px;
-  background: #e3f1ec;
-  color: var(--primary);
+  background: white;
+  color: black;
   font-size: 0.85rem;
   font-weight: 600;
 }
