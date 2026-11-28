@@ -68,7 +68,7 @@ async function deleteShow() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          Visit Theatre Website
+          Visit Website
         </a>
       </div>
       <div class="deleteShow">

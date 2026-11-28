@@ -74,12 +74,12 @@ async function submit() {
     </label>
 
     <label>
-      Theatre Company
+      Company
       <input v-model="newShow.theatreCompany" required />
     </label>
 
     <label>
-      Theatre Venue
+      Venue
       <input v-model="newShow.theatreVenue" required />
     </label>
 
@@ -89,7 +89,7 @@ async function submit() {
         <option>Musical</option>
         <option>Play</option>
         <option>Radio Show</option>
-        <option>Comedy</option>
+        <option>Film</option>
         <option>Other</option>
       </select>
     </label>
@@ -123,7 +123,7 @@ async function submit() {
     </label>
 
     <label class="full-width">
-      Theatre Website
+      Website
       <input
         type="url"
         v-model="newShow.website"
