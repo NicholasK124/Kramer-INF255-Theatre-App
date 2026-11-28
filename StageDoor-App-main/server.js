@@ -95,6 +95,20 @@ app.post("/api/shows", (req, res) => {
   });
 });
 
+//Adding the delete function
+app.delete("/api/shows/:id", (req, res) => {
+  const id = Number(req.params.id);
+
+  const result = db.prepare("DELETE FROM shows WHERE showId = ?").run(id);
+
+  if (result.changes === 0) {
+    res.status(404).json({ error: "Audition not found." });
+    return;
+  }
+
+  res.json({ message: "Successfully deleted with ID" + id + "." });
+});
+
 // Start the server
 app.listen(port, () => {
   console.log(`StageDoor server running at http://localhost:${port}`);

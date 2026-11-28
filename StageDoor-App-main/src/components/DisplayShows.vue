@@ -1,13 +1,30 @@
 <script setup>
-defineProps({
+const props = defineProps({
   showData: Object,
 });
 
-// Create the delete function
-const deleteShow = (idToRemove) => {
-  // Keep every item except the one matching the clicked ID
-  shows.value = shows.value.filter((shows) => shows.id !== idToRemove);
-};
+const emit = defineEmits(["delete"]);
+
+async function deleteShow() {
+  const confirmed = confirm(
+    `Are you sure you want to delete ${props.showData.showTitle}?`,
+  );
+  if (!confirmed) return;
+
+  try {
+    const response = await fetch(`/api/shows/${props.showData.showId}`, {
+      method: "DELETE",
+    });
+
+    if (!response.ok) {
+      throw new Error("Could not delete audition.");
+    }
+
+    emit("delete");
+  } catch (err) {
+    alert(err.message);
+  }
+}
 </script>
 
 <template>
@@ -55,7 +72,7 @@ const deleteShow = (idToRemove) => {
         </a>
       </div>
       <div class="deleteShow">
-        <button @click="" class="delete-button">Delete</button>
+        <button @click="deleteShow" class="delete-button">Delete</button>
       </div>
     </div>
   </div>

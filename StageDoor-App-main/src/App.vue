@@ -112,6 +112,7 @@ onMounted(loadShows);
       v-for="show in filteredShows"
       :key="show.showId"
       :show-data="show"
+      @delete="loadShows"
     />
   </div>
 </template>
