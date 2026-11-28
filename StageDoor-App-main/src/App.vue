@@ -137,6 +137,6 @@ onMounted(loadShows);
 }
 
 .error {
-  color: #c0392b;
+  color: #c41401;
 }
 </style>

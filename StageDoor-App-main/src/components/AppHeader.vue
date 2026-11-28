@@ -25,7 +25,6 @@ h1 {
 
 header p {
   margin: 0.25rem 0;
-  color: var(--muted);
 }
 
 .count {
