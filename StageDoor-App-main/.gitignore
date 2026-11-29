@@ -42,3 +42,5 @@ __screenshots__/
 shows.db
 
 .env
+
+package.json
