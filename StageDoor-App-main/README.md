@@ -40,3 +40,12 @@ What did you use them for?
 
 How did you check, test, or change what the AI gave you? Describe at least one time that you adjusted what AI gave you, either by re-prompting or by editing the output directly.
 ***I often typed out any code it generated into VS Code to help me learn what it was doing, and only changed the text of a feature on my website. An example of this would be with my audition cards and how they originally just showing the starting date and time but as I gave it some thought I felt that it would more informative to include the End dates and times as well. That took some debugging when editing but I was eventually able to complete that addition.***
+
+## Debugging Tips
+These are some general tips on how to debug if something in the code goes wrong
+
+1.) If you are trying to run `npm run dev` and the localhost URL is not appearing in the terminal, and you have node. Run this code posted below in your terminal.
+
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+
+Once you run this code in the terminal then `npm run dev` should run, and you should be able to access the localhost.
