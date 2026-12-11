@@ -44,7 +44,7 @@ How did you check, test, or change what the AI gave you? Describe at least one t
 ## Debugging Tips
 These are some general tips on how to debug if something in the code goes wrong
 
-1.) If you are trying to run `npm run dev` and the localhost URL is not appearing in the terminal, and you have node. Run this code posted below in your terminal.
+    1.) If you are trying to run `npm run dev` and the localhost URL is not appearing in the terminal, and you have node. Run this code posted below in your terminal.
 
 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
 
